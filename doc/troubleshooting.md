@@ -55,4 +55,6 @@ README는 **성공한 방식만** 담습니다. 이 문서는 2026-11-21~22에 �
 
 | 증상 | 원인 | 해결 |
 | --- | --- | --- |
-| 칩을 다시 꽂은 뒤 사각 격자 화면 | 칩 문제 아님. 전원 스위치를 천천히 켜면 사각 격자, 빨리 켜면 로고 | 스위치를 한 번에 켜거나 Ctrl+RESET. 원인 추적은 HART [`docs/09-verified-baseline.md`](https://github.com/mildstorm/HART/blob/main/docs/09-verified-baseline.md) 6-4절 |
+| 칩을 다시 꽂은 뒤 사각 격자 화면 | 칩 문제 아님. 전원 스위치를 천천히 켜면 사각 격자, 빨리 켜면 로고 | 스위치를 한 번에 켜거나 Ctrl+RESET. 원인 추적은 HART [`docs/09-verified-baseline.md`](https://github.com/mildstorm/HART/blob/main/docs/09-verified-baseline.md) 6-4절. **2026-12-05 U50을 GAL로 바꾼 뒤로는 안 나옴** |
+| 덤프가 맞는지 보드에서 확인하고 싶음 | 덤프 값은 반복 읽기가 일치해도 주소 점퍼가 섞였을 수 있음(3절) | HART에 Super Serial Card를 꽂고 HART [`tools/hartlink`](https://github.com/mildstorm/HART/tree/main/tools/hartlink)(docs/20)로 PC에서 롬·롬 선택을 직접 읽어 비교. 2026-12-09 U45·U46(롬 전체), U50·U51(롬 선택 동작) 확인 |
+| 82S129를 TL866/T48(Xgpro)로 읽고 싶음 | T48(Xgpro V13.16)은 82S129를 지원하지 않음(2026-12-04 지원 목록 확인) | 82S129는 이 리더(`-t 129 -n 15 --vote`)로 읽음. GAL(ATF16V8B) 굽기만 T48로 |
