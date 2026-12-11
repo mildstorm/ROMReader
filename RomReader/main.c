@@ -2,7 +2,8 @@
  * ATmega128 ROM reader (bare metal, no RTOS).
  *
  * Board: AB-M128Pro-A base + AM-128RAM CPU module, 16 MHz.
- * Reads 2764 EPROM (8K x 8), 82S129/82S126 PROM (256 x 4), 82S123 PROM (32 x 8).
+ * Reads 2764 EPROM (8K x 8), 82S129/82S126 PROM (256 x 4), 82S123 PROM (32 x 8),
+ * Raytheon R29623 PROM (20 pin, 512 x 8 with the 82S147 / 74S472 pinout).
  * Read only: no pin is ever driven above VCC, no program pulse exists.
  * The chip type is fixed at build time (see "chip" below); one ZIF socket is
  * rewired per chip type as README section 2 shows.
@@ -40,7 +41,8 @@
 /*
  * ---------- chip, fixed at build time ----------
  * One firmware per chip type: `make CHIP=2764`, `make CHIP=82S129`,
- * `make CHIP=82S123`. Flash the one that matches the ZIF wiring.
+ * `make CHIP=82S123`, `make CHIP=R29623`. Flash the one that matches the
+ * ZIF wiring.
  */
 
 typedef struct {
@@ -85,8 +87,25 @@ static const wire_t addr_wires[] PROGMEM = {
     {0, 34}, {1, 35}, {2, 36}, {3, 37}, {4, 38}, {LINE_CE, 39},
 };
 static const uint8_t data_zif[] PROGMEM = { 1, 2, 3, 4, 5, 6, 7, 33 };
+#elif defined(CHIP_R29623)
+/*
+ * 20-pin bipolar PROM, pinout as 82S147 / 74S472 (512 x 8):
+ *   1-5 A0-A4, 6-9 O1-O4, 10 GND, 11-14 O5-O8, 15 /CE, 16-18 A5-A7,
+ *   19 A8, 20 VCC.
+ * ZIF: chip 1-10 -> ZIF 1-10, chip 11-20 -> ZIF 31-40 (chip pin + 20).
+ * All 512 bytes are read. On the ALS CP/M Card pin 19 is pulled High, so the
+ * card uses 0x100-0x1FF; if pin 19 turns out to be a second enable instead
+ * of A8, one half simply reads as floating data.
+ */
+static const char chip_name[] PROGMEM = "R29623";
+static const chip_t chip = { chip_name, 512, 0xFF };
+static const wire_t addr_wires[] PROGMEM = {
+    {0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 36}, {6, 37}, {7, 38}, {8, 39},
+    {LINE_CE, 35},
+};
+static const uint8_t data_zif[] PROGMEM = { 6, 7, 8, 9, 31, 32, 33, 34 };
 #else
-#error "build with CHIP=2764, CHIP=82S129 or CHIP=82S123"
+#error "build with CHIP=2764, CHIP=82S129, CHIP=82S123 or CHIP=R29623"
 #endif
 
 static uint8_t error_led = 0;
@@ -295,7 +314,7 @@ static void cmd_dump(void)
         uint8_t sum = n + (uint8_t)(base >> 8) + (uint8_t)base;
 
         /* Enable the chip only while sampling, not while the UART sends:
-         * bipolar PROMs (82S129/82S123) draw heavy current with the outputs
+         * bipolar PROMs (82S129/82S123/R29623) draw heavy current with the outputs
          * on, and that disturbed the serial output over long jumpers. */
         chip_enable(1);
         for (uint8_t i = 0; i < n; i++) {

@@ -7,6 +7,7 @@ Example:
     python tools/romdump.py -p COM11 -t 2716 -o rom/Malum/KEY.bin
     python tools/romdump.py -p COM11 -t 129  -o rom/HART/U50_1.bin -n 15 --vote
     python tools/romdump.py -p COM11 -t 123  -o rom/HART/U5_82S123.bin -n 15 --vote
+    python tools/romdump.py -p COM11 -t 29623 -o rom/TheCPMCard/U26_R29623.bin -n 15 --vote
 
 The board must run the firmware built for that chip (RomReader_<chip>.hex);
 the script checks this before reading. The chip is read --reads times
@@ -27,11 +28,13 @@ import time
 
 import serial
 
-SIZES = {"2764": 8192, "129": 256, "123": 32}
+SIZES = {"2764": 8192, "129": 256, "123": 32, "29623": 512}
 ALIASES = {"2764": "2764", "82s129": "129", "129": "129", "82s126": "129",
            "126": "129", "82s123": "123", "123": "123",
+           "29623": "29623", "r29623": "29623",
            "2732": "2732", "2716": "2716", "mb8516": "2716"}
-NAMES = {"2764": "2764", "129": "82S129", "123": "82S123"}   # firmware names
+NAMES = {"2764": "2764", "129": "82S129", "123": "82S123",
+         "29623": "R29623"}   # firmware names
 # 24-pin chips read with the 2764 firmware and cut down afterwards
 VIA_2764 = {"2732", "2716"}
 
@@ -101,7 +104,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-p", "--port", required=True, help="FT232 port, e.g. COM11")
-    ap.add_argument("-t", "--type", required=True, help="2764, 2732, 2716, 129 (82S129/82S126), 123 (82S123)")
+    ap.add_argument("-t", "--type", required=True,
+                    help="2764, 2732, 2716, 129 (82S129/82S126), 123 (82S123), "
+                         "29623 (R29623, 20 pin)")
     ap.add_argument("-o", "--out", required=True, help="output .bin")
     ap.add_argument("-n", "--reads", type=int, default=2, help="full reads to compare (default 2)")
     ap.add_argument("-b", "--baud", type=int, default=38400)
@@ -116,7 +121,7 @@ def main():
 
     kind = ALIASES.get(args.type.lower())
     if not kind:
-        ap.error("type must be 2764, 2732, 2716, 129 or 123")
+        ap.error("type must be 2764, 2732, 2716, 129, 123 or 29623")
     chip = kind
     if kind in VIA_2764:
         kind = "2764"          # read with the 2764 firmware, cut afterwards
