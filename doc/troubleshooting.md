@@ -9,6 +9,7 @@ README는 **성공한 방식만** 담습니다. 이 문서는 2026-11-21~22에 �
 | 장치 관리자에 STK500이나 FT232가 `알 수 없는 USB 장치(장치 설명자 요청 실패)`로 나오고 COM 포트가 없음 | 12 V가 먼저 들어가 보드 전압이 ISP 선(STK500)이나 UART TX 선(FT232)으로 새어 들어가 USB 장치가 반쯤 켜진 상태. 허브 포트 상태가 나쁠 때도 생김. 드라이버 문제는 아님 | 12 V를 뽑고 → 그 허브 포트를 껐다 켜고 → COM 포트가 잡히면 12 V를 꽂음. 반복되면 그 장치만 PC 본체 포트에 직접 꽂아 확인 |
 | `cannot open port COM10` | USB 포트를 바꾸면 COM 번호가 바뀜(COM13, COM14, COM15 …) | 장치 관리자의 Prolific 포트 번호로 avrdude `-P`를 바꿈 |
 | avrdude `timeout communicating with programmer` | STK500을 막 켰거나, 12 V가 먼저 들어가 STK500 프로그래머 칩이 멈춤 | 몇 초 기다렸다 다시 시도. 안 되면 12 V 뽑기 → STK500 포트 껐다 켜기 → FT232 → 12 V 순으로 다시 켬 |
+| (2026-12-11) STK500이 켜진 상태에서 12 V를 넣으면 매번 `timeout communicating with programmer`. 12 V를 뽑고 STK500을 껐다 켠 뒤 12 V를 넣어도 같음 | 원인 미확정. 확인한 것: ISP를 뽑으면 STK500 정상 응답, ISP를 꽂고 12 V가 없을 때도(FT232 뽑음) 정상(`Vtarget 0.0 V`), 12 V를 넣는 순간 무응답. 허브 3번 포트(COM18), 본체 앞·뒷면 포트(COM14, COM19) 모두 같았으므로 USB 전원 문제는 아님 | FT232를 뽑고 → **12 V를 먼저 넣어 보드를 켠 뒤 STK500을 껐다 켬** → 시그니처 `1E 97 02`, Vtarget 5.1 V, 플래시·검증 성공(허브 1번 포트, COM10). 플래시 후 12 V off → ISP 뽑기 → FT232 꽂기 → 12 V on |
 | avrdude `initialization failed`, 시그니처 `00 00 00`·`1E FF 02`, 퓨즈가 모두 `0xFF` | ISP 듀폰선 접촉 불량(변환 보드 쪽 또는 모듈 J4 쪽). ISP 클럭(`-B`)을 낮춰도 안 고쳐짐 | 양쪽 듀폰 하우징을 빼서 끝까지 눌러 다시 꽂음. 시그니처가 여러 번 `1E 97 02`로 나온 뒤 플래시 |
 | avrdude가 `Vtarget : 0.0 V` | 보드에 12 V가 안 들어감(STK500 J3는 열어 두므로 STK500이 전원을 주지 않음) | 12 V 어댑터와 Power LED 확인 |
 | STK500 J3 점퍼를 5V로 꽂아 봄 | STK500이 USB 5 V를 보드로 내보내 12 V 전원과 맞물림. 필요 없음 | J3는 꽂지 않음(README 2.8절). J3 없이 플래시됨 |

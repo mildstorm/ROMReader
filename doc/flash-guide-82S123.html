@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>82S123 롬리더: 플래시와 덤프 사진 가이드</title>
+<style>
+  body { font-family: "Malgun Gothic", sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; line-height: 1.6; color: #222; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 19px; margin-top: 40px; border-bottom: 2px solid #c33; padding-bottom: 4px; }
+  .step { display: flex; gap: 20px; margin: 18px 0; align-items: flex-start; }
+  .step img { width: 420px; max-width: 45%; border: 1px solid #ccc; border-radius: 4px; flex-shrink: 0; }
+  .step.wide { display: block; }
+  .step.wide img { width: 100%; max-width: 100%; }
+  .num { display: inline-block; background: #c33; color: #fff; border-radius: 50%; width: 26px; height: 26px; text-align: center; line-height: 26px; font-weight: bold; margin-right: 6px; }
+  .warn { background: #fff3cd; border-left: 4px solid #e0a800; padding: 8px 12px; margin: 8px 0; }
+  code, pre { background: #f4f4f4; border-radius: 3px; }
+  pre { padding: 10px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  table { border-collapse: collapse; margin: 10px 0; }
+  td, th { border: 1px solid #ccc; padding: 4px 10px; }
+  th { background: #eee; }
+</style>
+</head>
+<body>
+<h1>82S123 롬리더: 플래시와 덤프 사진 가이드</h1>
+<p>README 2.9절, 3절, 4절을 사진으로 정리했습니다. 명령은 모두 <code>D:\msys64\home\milds\ROMReader</code> 폴더의 PowerShell에서 실행합니다.</p>
+
+<table>
+<tr><th>연결</th><th>플래시할 때</th><th>덤프할 때</th></tr>
+<tr><td>ISP 듀폰 하우징 (모듈 J4)</td><td><b>꽂음</b></td><td><b>뽑음</b></td></tr>
+<tr><td>STK500 (COM10)</td><td>켬</td><td>상관없음</td></tr>
+<tr><td>FT232 (COM11)</td><td>켬</td><td>켬</td></tr>
+<tr><td>ZIF</td><td><b>비움</b></td><td>읽을 칩</td></tr>
+</table>
+
+<h2>A. 결선 (12 V 뽑은 상태, ZIF 비움)</h2>
+
+<div class="step wide">
+  <p><span class="num">1</span><b>점퍼 16가닥을 같은 번호끼리 꽂습니다.</b> 파랑은 주소, 주황은 /CE, 초록은 데이터, 빨강은 5 V, 회색은 GND입니다. 82S123은 ZIF 1–8줄에 꽂히고, 9–32번은 비워 둡니다.</p>
+  <div class="warn">이전 결선은 모두 뽑습니다. 특히 24핀용 <b>ZIF 40↔38 점퍼</b>는 꼭 빼야 합니다. 82S123에서는 ZIF 38이 A4라서 5 V와 맞붙습니다.</div>
+  <img src="../HART/wiring_photo_82S123.jpg" alt="82S123 결선도">
+</div>
+
+<div class="step">
+  <img src="../photo/20261122_130057.jpg" alt="바이패스 콘덴서">
+  <div><p><span class="num">2</span><b>(권장) 바이패스 콘덴서와 GND 점퍼</b></p>
+  <ul>
+    <li>0.1 µF(104): 브레드보드 오른쪽 1번 줄(5 V)과 왼쪽 8번 줄(GND) 사이</li>
+    <li>10 µF 전해: 같은 두 줄. 긴 다리(+)를 5 V 쪽에 꽂습니다. 생략해도 될 가능성이 큽니다.</li>
+    <li>GND 점퍼: J104-10에서 왼쪽 8번 줄로. 옆의 J104-9는 5 V라 헷갈리지 마세요.</li>
+  </ul>
+  <p>멀티미터로 ZIF 40이 +5 V, ZIF 8이 GND에 이어졌는지 확인합니다.</p></div>
+</div>
+
+<h2>B. 펌웨어 굽기 (플래시)</h2>
+
+<div class="step">
+  <img src="../photo/20261122_010223.jpg" alt="ISP 변환 보드와 듀폰 하우징">
+  <div><p><span class="num">3</span><b>ISP 경로를 확인합니다.</b> STK500 10핀 케이블에서 NewTC 변환 보드(AD-ISP-CVB)를 거쳐 듀폰선 6가닥으로 이어집니다.</p>
+  <p>색: 주황 VCC, 노랑 GND, 초록 RST, 파랑 SCK, 보라 MISO, 회색 MOSI</p></div>
+</div>
+
+<div class="step">
+  <img src="../photo/20261121_113628.jpg" alt="모듈 J4 ISP에 꽂은 모습">
+  <div><p><span class="num">4</span><b>듀폰 하우징을 모듈의 J4(ISP)에 꽂습니다.</b> 모듈 오른쪽 위 "J4 ISP" 헤더입니다.</p>
+  <div class="warn"><b>회색(MOSI)이 아래쪽 "5V INPUT"(J6) 쪽</b>에 오게 꽂습니다. 반대로 꽂으면 시그니처가 읽히지 않습니다.</div></div>
+</div>
+
+<div class="step">
+  <img src="../photo/20261122_011819.jpg" alt="포트별 스위치 USB 허브">
+  <div><p><span class="num">5</span><b>USB 허브에서 STK500 포트를 먼저 켜고, 그다음 FT232 포트를 켭니다.</b></p>
+  <p>장치 관리자에서 확인할 것:</p>
+  <ul><li><code>Prolific USB-to-Serial Comm Port (COM10)</code>: STK500</li>
+  <li><code>USB Serial Port (COM11)</code>: FT232</li></ul></div>
+</div>
+
+<div class="step">
+  <img src="../photo/20261122_144619.jpg" alt="FT232와 UART1">
+  <div><p><span class="num">6</span><b>FT232가 베이스보드 UART1에 연결돼 있는지 봅니다.</b> 5V 점퍼로 두고 GND, RX, TX 세 가닥만 연결합니다. VCC는 연결하지 않습니다.</p></div>
+</div>
+
+<div class="step">
+  <img src="../photo/20261121_113616.jpg" alt="전원부">
+  <div><p><span class="num">7</span><b>마지막으로 12 V 어댑터를 DC 잭에 꽂습니다.</b> 9 V 이상이 필요하며 7805를 거칩니다. 빨간 Power LED가 켜지는지 확인하고, 몇 초 기다립니다.</p></div>
+</div>
+
+<div class="step wide">
+  <div class="warn"><b>시그니처가 <code>timeout communicating with programmer</code>로 실패하면</b> (2026-12-11): FT232를 뽑고, 12 V를 넣어 보드를 먼저 켠 상태에서 허브의 STK500만 껐다 켠 뒤 다시 시도합니다. 이 순서로 성공했습니다. 플래시 후 12 V off → ISP 뽑기 → FT232 꽂기 → 12 V on.</div>
+  <p><span class="num">8</span><b>시그니처 확인 (쓰기 없음)</b>: <code>0x1e,0x97,0x2</code>가 나오면 정상입니다.</p>
+<pre>$avr = "D:\msys64\home\milds\ATmega128_FreeRTOS\avrdude\build-ucrt64\src"; $env:PATH = "D:\msys64\ucrt64\bin;" + $env:PATH; &amp; "$avr\avrdude.exe" -C "$avr\avrdude.conf" -c stk500v2 -P COM10 -b 115200 -p m128 -U signature:r:-:h</pre>
+  <p><span class="num">9</span><b>플래시</b>: 끝에 <code>verified</code>와 <code>done</code>이 나오면 성공입니다. 퓨즈는 건드리지 않습니다.</p>
+<pre>$avr = "D:\msys64\home\milds\ATmega128_FreeRTOS\avrdude\build-ucrt64\src"; $env:PATH = "D:\msys64\ucrt64\bin;" + $env:PATH; &amp; "$avr\avrdude.exe" -C "$avr\avrdude.conf" -c stk500v2 -P COM10 -b 115200 -p m128 -U "flash:w:RomReader\build\82S123\RomReader_82S123.hex:i"</pre>
+  <p><span class="num">10</span><b>펌웨어 확인</b>: <code>82S123 size=32 mask=0xFF</code>가 나와야 합니다.</p>
+<pre>python -c "import serial,time; s=serial.Serial('COM11',38400,timeout=1); s.write(b'info\r'); time.sleep(0.5); print(s.read(200).decode())"</pre>
+  <div class="warn"><span class="num">11</span><b>12 V를 뽑고, ISP 듀폰 하우징을 J4에서 뽑습니다.</b> STK500 전원을 끄는 것만으로는 안 됩니다. ISP가 꽂혀 있으면 A1(PB1 = SCK)에 부하가 걸려 덤프 값이 틀어집니다.</div>
+</div>
+
+<h2>C. 결선 검사와 덤프</h2>
+
+<div class="step wide">
+  <p><span class="num">12</span><b>ZIF를 빈 채로 12 V를 다시 꽂고 <code>wires</code>로 점퍼를 검사합니다.</b></p>
+<pre>python -m serial.tools.miniterm COM11 38400</pre>
+  <ul>
+    <li><code>wires</code>를 입력합니다. 멀티미터 검정 프로브는 GND에, 빨강 프로브는 안내된 ZIF 핀에 댑니다.</li>
+    <li>주소선은 안내된 핀이 5 V, 다른 주소 핀이 0 V여야 합니다. /CE(ZIF 39)는 0 V여야 합니다. Enter로 다음 선으로 넘어갑니다.</li>
+    <li>데이터선은 ZIF 1–7과 33을 하나씩 점퍼로 GND에 댑니다. <code>D0 low -&gt; this must be ZIF 1</code>처럼 나오는 번호가 방금 댄 핀과 맞는지 봅니다. 끝나면 <code>q</code>를 누릅니다.</li>
+    <li><code>Ctrl+]</code>로 miniterm을 빠져나옵니다.</li>
+  </ul>
+  <p><span class="num">13</span><b>12 V를 뽑고 칩을 꽂습니다.</b> 노치는 레버 쪽, 칩 1번 핀은 ZIF 1번에 오게 하고 위로 바짝 붙입니다(1번 사진 ③). 카드에서 빼기 전에 원래 방향을 사진으로 남겨 두세요.</p>
+  <p><span class="num">14</span><b>FT232가 연결된 상태에서 12 V off → on 한 뒤 덤프합니다.</b> 끝에 <code>wrote ...</code>와 SHA-1이 나오면 성공입니다.</p>
+<pre>python tools\romdump.py -p COM11 -t 123 -o rom\CPMCARD\U13_82S123.bin -n 15 --vote</pre>
+  <p><span class="num">15</span><b>12 V를 뽑고 칩을 카드에 원래 방향대로 돌려 놓습니다.</b></p>
+</div>
+
+<p>문제가 생기면 <a href="troubleshooting.md">troubleshooting.md</a>에서 증상을 찾아보세요.</p>
+</body>
+</html>
