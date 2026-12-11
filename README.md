@@ -86,7 +86,7 @@ ARIES 40핀 유니버설 ZIF 소켓 **하나**를 씁니다(`photo/20261121_1248
 | R29623 (20핀) | 2.10절 | 20 + GND 1 + 콘덴서 2 | `RomReader_R29623.hex` | The CP/M Card U26 |
 | 2732, 2716 (24핀) | 2.3절 + 2.6절 | 27 + 브레드보드 1 | `RomReader_2764.hex` | 고도 F·KEY, Malum D0·E0·F0·KEY |
 
-같은 종류끼리 묶어 읽으면 재배선과 플래시는 세 번이면 됩니다(2764·2732·2716 → 82S129 → 82S123). 같은 종류 안에서는 칩만 바꿔 꽂습니다.
+같은 종류끼리 묶어 읽으면 재배선과 플래시는 칩 종류 수만큼이면 됩니다(2764·2732·2716 → 82S129 → 82S123 → R29623). 같은 종류 안에서는 칩만 바꿔 꽂습니다.
 
 규칙:
 
@@ -307,7 +307,7 @@ R29623의 핀 배치는 데이터시트로 확인하지 못했습니다. ALS 회
 | **PC0 (J121-1)** | **A8** | 새로 | **39** |
 
 - 칩은 노치를 레버 쪽으로, 칩 1번 = ZIF 1번으로 위로 바짝 꽂습니다. ZIF 11–30번은 비웁니다.
-- **GND가 ZIF 10번입니다** (16핀은 ZIF 8번). 바이패스 콘덴서 2개(0.1 µF, 10 µF)와 J104-10 GND 점퍼는 브레드보드 **오른쪽 1번 줄(ZIF 40, 5 V)** ↔ **왼쪽 10번 줄(ZIF 10, GND)** 에 겁니다. 82S129·82S123 때처럼 왼쪽 8번 줄에 두면 ZIF 8번(O3)이 GND에 붙으니 반드시 옮깁니다.
+- **GND가 ZIF 10번입니다** (16핀은 ZIF 8번). 바이패스 콘덴서 2개(0.1 µF, 10 µF)와 J104-10 GND 점퍼는 브레드보드 **오른쪽 1번 줄(ZIF 40, 5 V)** ↔ **왼쪽 10번 줄(ZIF 10, GND)** 에 겁니다. 82S129·82S123 때처럼 왼쪽 8번 줄에 두면 ZIF 8번(O3)이 GND에 붙으니 반드시 옮깁니다. 2026-12-11 U26은 콘덴서와 J104-10 점퍼 없이(GND는 J117-10 한 가닥) 읽었고 15회 모두 일치했습니다.
 - 512바이트를 모두 읽습니다. 카드에서는 19번(A8)이 풀업이라 **0x100–0x1FF**가 실제로 쓰이는 256바이트입니다(Z80 A8–A15 → 오프셋 0x00–0xFF).
 - 19번이 A8이 아니라 두 번째 enable이라면 한쪽 절반은 출력이 꺼져 모두 0xFF(풀업)로 읽힙니다. 그래도 칩이나 MCU에는 문제가 없고, 데이터는 다른 쪽 절반에 남습니다.
 - 다른 칩의 결선에 꽂지 않습니다. 결선마다 MCU 출력(주소)이 걸린 ZIF 핀이 달라서, 칩 출력과 MCU 출력이 맞붙을 수 있습니다. 결선, 펌웨어(프롬프트 `[R29623]> `), 칩 세 가지가 모두 R29623인지 확인합니다.
@@ -399,6 +399,8 @@ python tools\romdump.py -p COM11 -t 29623 -o rom\TheCPMCard\U26_R29623.bin -n 15
 | `rom/HART/` | HART 보드 (2764, 82S129, 82S123) |
 | `rom/GODO/` | 고도 애플2 클론 (2764 ×2, 24핀 ×2) |
 | `rom/Malum/` | Malum 애플2 클론 (2732 ×3, 2716 ×1) |
+| `rom/CPMCARD/` | Apple II Z80 CP/M 카드 (82S123) |
+| `rom/TheCPMCard/` | ALS The CP/M Card (R29623) |
 
 #### HART
 
@@ -435,6 +437,13 @@ HART 저장소 사본: [`rom/`](https://github.com/mildstorm/HART/tree/main/rom)
 | E0 | ROM 3 (E0) | 2732 (TMS 2732JL) | `rom/Malum/E0.bin` | 4096 | `a2fd1223a3ca0cfee24a6afe66ea3c4c144dd98e` | 2026-11-22, 2회 일치, 불안정 0. 8 KB 읽기의 앞뒤 4 KB 동일. GODO E의 뒤 4 KB와 같음 |
 | F0 | ROM 5 (F0) | 2732 (TMS 2732JL) | `rom/Malum/F0.bin` | 4096 | `908acfba8d3086c5cc27f520b90d9cff7c37ba50` | 2026-11-22, 2회 일치, 불안정 0. 8 KB 읽기의 앞뒤 4 KB 동일, 벡터 NMI $03FB / RESET $FA62 / IRQ $FA40. GODO F와 8바이트 다름 |
 | Rom1 | KEY BOARD (ROM 7) | 2716 (NEC D2716D) | `rom/Malum/KEY.bin` | 2048 | `7183002d14025a8836ce239e57b809f75affb8aa` | 2026-11-22, 2회 일치, 불안정 0. 8 KB 읽기의 2 KB 네 구간 모두 동일. 내용은 문자 글꼴로 보이며, GODO KEY와 같은 글자 모양이 한 줄씩 밀린 배치 |
+
+#### CP/M 카드
+
+| 칩 | 보드 위치 | 종류 | 파일 | 크기 | SHA-1 | 날짜 |
+| --- | --- | --- | --- | --- | --- | --- |
+| (없음) | CP/M 카드 U13 | 82S123 (N82S123AN) | `rom/CPMCARD/U13_82S123.bin` | 32 | `9010f441570a442ece44c184be3280f9e1d67544` | `--vote` 15회 모두 동일. Z80→Apple 주소 변환 표(SoftCard와 같은 4K 재배치). O5–O8은 카드에서 연결 안 됨([RomDumps CPMCARD](https://github.com/mildstorm/RomDumps/tree/main/CPMCARD)) |
+| (없음) | ALS The CP/M Card U26 | R29623 (Raytheon R29623DC) | `rom/TheCPMCard/U26_R29623.bin` | 512 | `e715c96d01ee99e4d9db0ec2d35833596582a818` | 2026-12-11, `--vote` 15회 모두 동일, 불안정 0. 0x000–0x0FF는 입력 그대로, 0x100–0x1FF(카드가 쓰는 쪽)는 SoftCard와 같은 4K 재배치. MAME·AppleWin 에뮬레이션에 반영([TheCPMCard](https://github.com/mildstorm/TheCPMCard)) |
 
 ### 터미널 명령
 
